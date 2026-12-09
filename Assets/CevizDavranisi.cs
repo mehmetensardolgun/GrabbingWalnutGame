@@ -3,20 +3,27 @@ using UnityEngine.InputSystem;
 
 public class CevizDavranisi : MonoBehaviour
 {
-    public GameObject efektPrefab; // Az önce yaptýðýmýz CevizEfekti þablonu
+    public GameObject efektPrefab;
     public bool kirildiMi = false;
     private bool kapildiMi = false;
 
+    void Update()
+    {
+        // Ceviz terastan aþaðý düþerse sahneden temizle
+        if (transform.position.y < -2f)
+        {
+            Destroy(gameObject);
+        }
+    }
+
     private void OnCollisionEnter(Collision collision)
     {
-        // Terasa sert çarparsa ceviz KIRILIR
+        // Terasa sert çarparsa ceviz KIRILIR (Can gitmez, karga yer)
         if (!kirildiMi && collision.gameObject.name == "teras")
         {
             if (collision.relativeVelocity.magnitude > 9.8f)
             {
                 kirildiMi = true;
-
-                // Kýrýlma Parçacýk Efekti (Kahverengi)
                 EfektOynat(new Color(0.35f, 0.18f, 0.08f));
 
                 Rigidbody rb = GetComponent<Rigidbody>();
@@ -56,8 +63,6 @@ public class CevizDavranisi : MonoBehaviour
             if (ctrlBasili)
             {
                 kapildiMi = true;
-
-                // Kapma Parçacýk Efekti (Parlak Altýn Sarýsý)
                 EfektOynat(Color.yellow);
 
                 GameManager gm = FindFirstObjectByType<GameManager>();
@@ -78,7 +83,7 @@ public class CevizDavranisi : MonoBehaviour
                 var main = ps.main;
                 main.startColor = renk;
             }
-            Destroy(efekt, 1.5f); // Efekt bitince bellekten temizle
+            Destroy(efekt, 1.5f);
         }
     }
 }

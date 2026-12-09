@@ -10,6 +10,8 @@ public class CocukKontrol : MonoBehaviour
     private Rigidbody rb;
     private Animator anim;
     private bool yerdeMi = true;
+    private bool dustuMu = false;
+    private float sonCarpmaZamani = -2f;
 
     void Start()
     {
@@ -19,6 +21,22 @@ public class CocukKontrol : MonoBehaviour
 
     void Update()
     {
+        // Çocuk terastan aþaðý düþtüðü an (Y < -1) kalan tüm canlarý sýfýrlayýp Game Over açar
+        if (!dustuMu && transform.position.y < -1f)
+        {
+            dustuMu = true;
+            GameManager gm = FindFirstObjectByType<GameManager>();
+            if (gm != null && !gm.oyunBitti)
+            {
+                for (int i = 0; i < 6; i++)
+                {
+                    gm.SendMessage("CanKaybet", SendMessageOptions.DontRequireReceiver);
+                    gm.SendMessage("CanAzalt", SendMessageOptions.DontRequireReceiver);
+                }
+            }
+            return;
+        }
+
         if (Keyboard.current == null) return;
 
         float yatay = 0f;
@@ -32,16 +50,13 @@ public class CocukKontrol : MonoBehaviour
         Vector3 hareketYonu = new Vector3(yatay, 0f, dikey).normalized;
         bool hareketEdiyor = hareketYonu != Vector3.zero;
 
-        // 1. Ýlerleme
         transform.Translate(hareketYonu * hareketHizi * Time.deltaTime, Space.World);
 
-        // 2. Saða-sola dönüþ ve koþu salýnýmý
         if (hareketEdiyor)
         {
             Quaternion hedefDonus = Quaternion.LookRotation(hareketYonu);
             transform.rotation = Quaternion.Slerp(transform.rotation, hedefDonus, donusHizi * Time.deltaTime);
 
-            // Alt nesne (3D model) varsa koþarken saða-sola sallansýn
             if (transform.childCount > 0)
             {
                 float salinim = Mathf.Sin(Time.time * 16f) * 8f;
@@ -50,20 +65,17 @@ public class CocukKontrol : MonoBehaviour
         }
         else
         {
-            // Durduðunda dik pozisyona geri dönsün
             if (transform.childCount > 0)
             {
                 transform.GetChild(0).localRotation = Quaternion.Slerp(transform.GetChild(0).localRotation, Quaternion.identity, 10f * Time.deltaTime);
             }
         }
 
-        // 3. Animator parametresi
         if (anim != null)
         {
             anim.SetBool("KosuyorMu", hareketEdiyor);
         }
 
-        // 4. Zýplama (Left Shift)
         if (Keyboard.current.leftShiftKey.wasPressedThisFrame && yerdeMi)
         {
             if (rb != null)
@@ -79,6 +91,22 @@ public class CocukKontrol : MonoBehaviour
         if (collision.gameObject.name == "teras")
         {
             yerdeMi = true;
+        }
+        // Teras, ceviz, sincap ve iksir dýþýndaki duvarlara/trabzanlara çarpýnca 1 can gider
+        else if (!collision.gameObject.name.Contains("ceviz") &&
+                 !collision.gameObject.name.Contains("sincap") &&
+                 !collision.gameObject.name.Contains("Enerji"))
+        {
+            if (Time.time - sonCarpmaZamani > 1f)
+            {
+                sonCarpmaZamani = Time.time;
+                GameManager gm = FindFirstObjectByType<GameManager>();
+                if (gm != null && !gm.oyunBitti)
+                {
+                    gm.SendMessage("CanKaybet", SendMessageOptions.DontRequireReceiver);
+                    gm.SendMessage("CanAzalt", SendMessageOptions.DontRequireReceiver);
+                }
+            }
         }
     }
 }
