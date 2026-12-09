@@ -28,6 +28,8 @@ A 3D arcade-action game set on a rooftop terrace where the player controls a cha
 ### 2. Player Control & Camera (15 pts)
 * **New Input System:** Responsive player movement, jumping with ground checks, and walnut-grabbing actions built exclusively with `UnityEngine.InputSystem`.
 * **Cinemachine Camera with Collision Handling:** Uses `CinemachineCamera` (`Follow` + `Hard Look At`) equipped with the **`Cinemachine Deoccluder`** extension to prevent the camera from clipping through terrace railings (`Trabzanlar`) or walls.
+* **Directional Rotation (`CocukKontrol.cs`):** Smoothly rotates the player character (`Quaternion.Slerp`) toward the active movement direction (left, right, forward, backward) using Unity's New Input System.
+
 
 ### 3. Core Loop & Game State (10 pts)
 * **Centralized Game State Management (`GameManager.cs`):** Tracks thrown walnuts (`20` total limit), grabbed walnuts, and player lives (`5` starting lives).
@@ -52,6 +54,7 @@ A 3D arcade-action game set on a rooftop terrace where the player controls a cha
 
 ### 7. Animation & VFX (8 pts)
 * **Particle System VFX (`CevizEfekti`):** Instantiates burst particle effects dynamically colored to match the interaction—golden yellow sparks when the player successfully grabs a walnut, and brown shell fragments when a walnut cracks on the terrace.
+* **Character Animation & Procedural Motion:** Integrates `Animator` state transitions (`Idle` / `Run`) alongside smooth procedural running sway motion during movement.
 
 ### 8. Audio (5 pts)
 * **Original Music & Voice-Over:** Features original background music composed by the developer using **FreePiano**, alongside a custom voice-over intro slogan synchronized with the splash screen.
@@ -71,4 +74,4 @@ A 3D arcade-action game set on a rooftop terrace where the player controls a cha
 * **Original Voice-Over & Splash Screen Art:** Created by **Mehmet Ensar Dolgun**.
 * **3D Crow Model:** *Bird* package by Zacxophone (Unity Asset Store).
 * **3D Squirrel Model:** *Furry Squirrel* package (Unity Asset Store).
-* **3D Player Character Model:** *Clay City - Free Pack* by Hayq Art (Unity Asset Store).
+* **3D Player Character Model:** *Kids character Free* by Sigmoid Button Assets (Unity Asset Store).
