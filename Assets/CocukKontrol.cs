@@ -3,91 +3,82 @@ using UnityEngine.InputSystem;
 
 public class CocukKontrol : MonoBehaviour
 {
-    public float yurumeHizi = 7f;
-    public float ziplamaKuvveti = 5f;
+    public float hareketHizi = 6f;
+    public float ziplamaGucu = 6f;
+    public float donusHizi = 12f;
 
     private Rigidbody rb;
+    private Animator anim;
     private bool yerdeMi = true;
-    private bool ctrlBasiliMi = false;
-
-    private Vector2 hareketGirdisi;
 
     void Start()
     {
         rb = GetComponent<Rigidbody>();
+        anim = GetComponentInChildren<Animator>();
     }
 
     void Update()
     {
-        if (Keyboard.current != null)
+        if (Keyboard.current == null) return;
+
+        float yatay = 0f;
+        float dikey = 0f;
+
+        if (Keyboard.current.aKey.isPressed || Keyboard.current.leftArrowKey.isPressed) yatay = -1f;
+        if (Keyboard.current.dKey.isPressed || Keyboard.current.rightArrowKey.isPressed) yatay = 1f;
+        if (Keyboard.current.wKey.isPressed || Keyboard.current.upArrowKey.isPressed) dikey = 1f;
+        if (Keyboard.current.sKey.isPressed || Keyboard.current.downArrowKey.isPressed) dikey = -1f;
+
+        Vector3 hareketYonu = new Vector3(yatay, 0f, dikey).normalized;
+        bool hareketEdiyor = hareketYonu != Vector3.zero;
+
+        // 1. Ýlerleme
+        transform.Translate(hareketYonu * hareketHizi * Time.deltaTime, Space.World);
+
+        // 2. Saða-sola dönüþ ve koþu salýnýmý
+        if (hareketEdiyor)
         {
-            float yatay = 0f;
-            float dikey = 0f;
+            Quaternion hedefDonus = Quaternion.LookRotation(hareketYonu);
+            transform.rotation = Quaternion.Slerp(transform.rotation, hedefDonus, donusHizi * Time.deltaTime);
 
-            if (Keyboard.current.leftArrowKey.isPressed || Keyboard.current.aKey.isPressed) yatay = -1f;
-            if (Keyboard.current.rightArrowKey.isPressed || Keyboard.current.dKey.isPressed) yatay = 1f;
-            if (Keyboard.current.upArrowKey.isPressed || Keyboard.current.wKey.isPressed) dikey = 1f;
-            if (Keyboard.current.downArrowKey.isPressed || Keyboard.current.sKey.isPressed) dikey = -1f;
-
-            hareketGirdisi = new Vector2(yatay, dikey).normalized;
-
-            if (Keyboard.current.leftShiftKey.wasPressedThisFrame && yerdeMi)
+            // Alt nesne (3D model) varsa koþarken saða-sola sallansýn
+            if (transform.childCount > 0)
             {
-                rb.AddForce(Vector3.up * ziplamaKuvveti, ForceMode.Impulse);
-                yerdeMi = false;
-            }
-
-            if (Keyboard.current.leftCtrlKey.isPressed || Keyboard.current.rightCtrlKey.isPressed)
-            {
-                ctrlBasiliMi = true;
-            }
-            else
-            {
-                ctrlBasiliMi = false;
+                float salinim = Mathf.Sin(Time.time * 16f) * 8f;
+                transform.GetChild(0).localRotation = Quaternion.Euler(10f, 0f, salinim);
             }
         }
-    }
+        else
+        {
+            // Durduðunda dik pozisyona geri dönsün
+            if (transform.childCount > 0)
+            {
+                transform.GetChild(0).localRotation = Quaternion.Slerp(transform.GetChild(0).localRotation, Quaternion.identity, 10f * Time.deltaTime);
+            }
+        }
 
-    void FixedUpdate()
-    {
-        Vector3 hareketYonu = new Vector3(hareketGirdisi.x, 0, hareketGirdisi.y);
-        rb.MovePosition(transform.position + hareketYonu * yurumeHizi * Time.fixedDeltaTime);
+        // 3. Animator parametresi
+        if (anim != null)
+        {
+            anim.SetBool("KosuyorMu", hareketEdiyor);
+        }
+
+        // 4. Zýplama (Left Shift)
+        if (Keyboard.current.leftShiftKey.wasPressedThisFrame && yerdeMi)
+        {
+            if (rb != null)
+            {
+                rb.AddForce(Vector3.up * ziplamaGucu, ForceMode.Impulse);
+                yerdeMi = false;
+            }
+        }
     }
 
     private void OnCollisionEnter(Collision collision)
     {
-        string carpilanIsim = collision.gameObject.name.ToLower();
-
-        if (carpilanIsim == "teras")
+        if (collision.gameObject.name == "teras")
         {
             yerdeMi = true;
         }
-
-        if (carpilanIsim.Contains("trabzan"))
-        {
-            GameManager gm = FindFirstObjectByType<GameManager>();
-            if (gm != null)
-            {
-                gm.CanAzalt();
-            }
-            yerdeMi = true;
-        }
-    }
-
-    private void OnTriggerEnter(Collider other)
-    {
-        if (other.gameObject.name == "DusmeZemini")
-        {
-            GameManager gm = FindFirstObjectByType<GameManager>();
-            if (gm != null)
-            {
-                gm.DusmeKontrol();
-            }
-        }
-    }
-
-    public bool CevizKapabilirMi()
-    {
-        return ctrlBasiliMi;
     }
 }
